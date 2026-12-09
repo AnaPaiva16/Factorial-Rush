@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FACTORIAL RUSH</title>
+<style>
+  :root {
+    --bg: #090a0f;
+    --card: #131622;
+    --neon-cyan: #00f3ff;
+    --neon-pink: #ff007f;
+    --neon-green: #00ff88;
+    --neon-yellow: #ffe600;
+    --text: #f0f4f8;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+  body {
+    background: radial-gradient(circle at top, #181d31 0%, var(--bg) 100%);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    overflow-x: hidden;
+  }
+  .container {
+    width: 100%;
+    max-width: 900px;
+    background: var(--card);
+    border: 2px solid var(--neon-cyan);
+    border-radius: 20px;
+    padding: 35px;
+    box-shadow: 0 0 30px rgba(0, 243, 255, 0.2);
+    position: relative;
+  }
+  .hidden { display: none !important; }
+  h1 {
+    font-size: 2.8rem;
+    text-align: center;
+    text-transform: uppercase;
+    letter-spacing: 3px;
+    color: var(--neon-cyan);
+    text-shadow: 0 0 15px rgba(0, 243, 255, 0.7);
+    margin-bottom: 10px;
+  }
+  .gradient-title {
+    font-size: 2.8rem;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 3px;
+    background: linear-gradient(90deg, var(--neon-cyan), var(--neon-pink), var(--neon-yellow));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    margin-bottom: 10px;
+  }
+  .subtitle {
+    text-align: center;
+    font-size: 1.3rem;
+    color: var(--neon-pink);
+    margin-bottom: 30px;
+    font-weight: bold;
+  }
+  .intro-desc {
+    text-align: center;
+    font-size: 1.2rem;
+    line-height: 1.25;
+    margin-bottom: 24px;
+    color: #b0bec5;
+  }
+  .start-actions {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 15px;
+  }
+  .btn-start {
+    display: block;
+    width: 100%;
+    max-width: 350px;
+    margin: 0 auto;
+    padding: 20px;
+    font-size: 1.6rem;
+    font-weight: bold;
+    text-transform: uppercase;
+    background: linear-gradient(45deg, var(--neon-cyan), var(--neon-pink));
+    color: #000;
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .btn-start:hover {
+    transform: scale(1.05);
+    box-shadow: 0 0 25px var(--neon-pink);
+  }
+  .btn-secondary {
+    display: block;
+    width: 100%;
+    max-width: 350px;
+    margin: 0 auto;
+    padding: 15px 20px;
+    font-size: 1.15rem;
+    font-weight: bold;
+    text-transform: uppercase;
+    background: #1e2336;
+    color: var(--neon-cyan);
+    border: 2px solid var(--neon-cyan);
+    border-radius: 12px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-secondary:hover {
+    background: #262d45;
+    box-shadow: 0 0 18px rgba(0, 243, 255, 0.35);
+  }
+  .formulas-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+    margin-bottom: 25px;
+  }
+  @media (max-width: 650px) { .formulas-grid { grid-template-columns: 1fr; } }
+  .formula-card {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(0, 243, 255, 0.35);
+    border-left: 4px solid var(--neon-pink);
+    border-radius: 12px;
+    padding: 16px;
+  }
+  .formula-card h3 {
+    color: var(--neon-yellow);
+    font-size: 1.15rem;
+    margin-bottom: 6px;
+  }
+  .formula-expr {
+    font-family: 'Consolas', 'Courier New', monospace;
+    font-size: 1.1rem;
+    color: var(--neon-green);
+    background: rgba(0, 0, 0, 0.35);
+    padding: 8px 10px;
+    border-radius: 8px;
+    margin-bottom: 8px;
+    display: block;
+  }
+  .formula-card p {
+    font-size: 0.98rem;
+    line-height: 1.3;
+    color: #cfd8dc;
+  }
+  .hud {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: rgba(0,0,0,0.4);
+    padding: 15px 25px;
+    border-radius: 12px;
+    margin-bottom: 25px;
+    font-size: 1.3rem;
+    font-weight: bold;
+    border: 1px solid rgba(255,255,255,0.1);
+  }
+  .timer { color: var(--neon-yellow); font-size: 1.6rem; }
+  .timer.danger { color: var(--neon-pink); animation: pulse 0.5s infinite; }
+  .combo-badge {
+    background: var(--neon-pink);
+    color: #fff;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 1rem;
+  }
+  .question-box {
+    font-size: 1.5rem;
+    line-height: 1.5;
+    margin-bottom: 25px;
+    background: rgba(255,255,255,0.03);
+    padding: 20px;
+    border-left: 5px solid var(--neon-cyan);
+    border-radius: 8px;
+  }
+  .options-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+  }
+  @media (max-width: 650px) { .options-grid { grid-template-columns: 1fr; } }
+  .option-btn {
+    background: #1e2336;
+    border: 2px solid #2e3652;
+    color: var(--text);
+    padding: 20px;
+    font-size: 1.3rem;
+    border-radius: 12px;
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.2s;
+    font-weight: 600;
+  }
+  .option-btn:hover:not(:disabled) {
+    border-color: var(--neon-cyan);
+    background: #262d45;
+    transform: translateY(-2px);
+  }
+  .option-btn.correct {
+    background: rgba(0, 255, 136, 0.2);
+    border-color: var(--neon-green);
+    color: var(--neon-green);
+  }
+  .option-btn.wrong {
+    background: rgba(255, 0, 127, 0.2);
+    border-color: var(--neon-pink);
+    color: var(--neon-pink);
+  }
+  .feedback-box {
+    margin-top: 25px;
+    padding: 20px;
+    border-radius: 12px;
+    background: rgba(0, 243, 255, 0.08);
+    border: 1px solid var(--neon-cyan);
+    font-size: 1.2rem;
+    line-height: 1.5;
+  }
+  .feedback-title {
+    font-size: 1.4rem;
+    font-weight: bold;
+    margin-bottom: 8px;
+  }
+  .btn-next {
+    margin-top: 20px;
+    padding: 15px 30px;
+    font-size: 1.3rem;
+    font-weight: bold;
+    background: var(--neon-cyan);
+    color: #000;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    float: right;
+  }
+  .study-section {
+    margin-top: 24px;
+    margin-bottom: 30px;
+    padding: 22px;
+    border-radius: 16px;
+    background: rgba(0, 0, 0, 0.35);
+    border: 1px solid rgba(0, 243, 255, 0.35);
+    text-align: left;
+  }
+  .study-fixed-msg {
+    font-size: 1.05rem;
+    line-height: 1.45;
+    color: var(--neon-yellow);
+    background: rgba(255, 230, 0, 0.08);
+    border-left: 4px solid var(--neon-yellow);
+    padding: 12px 14px;
+    border-radius: 8px;
+    margin-bottom: 18px;
+  }
+  .study-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+  }
+  @media (max-width: 700px) { .study-grid { grid-template-columns: 1fr; } }
+  .study-box {
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 14px;
+    padding: 16px;
+  }
+  .study-heading {
+    font-size: 1.15rem;
+    font-weight: bold;
+    color: var(--neon-cyan);
+    margin-bottom: 12px;
+  }
+  .study-heading.yt {
+    color: var(--neon-pink);
+  }
+  .study-link {
+    display: block;
+    text-decoration: none;
+    background: #1b2033;
+    border: 1px solid #2e3652;
+    border-radius: 10px;
+    padding: 12px 14px;
+    margin-bottom: 10px;
+    transition: transform 0.2s, border-color 0.2s, background 0.2s;
+  }
+  .study-link:last-child { margin-bottom: 0; }
+  .study-link:hover {
+    transform: translateY(-2px);
+    border-color: var(--neon-cyan);
+    background: #232a42;
+  }
+  .study-link.yt-link:hover {
+    border-color: var(--neon-pink);
+  }
+  .study-link-title {
+    display: block;
+    color: var(--text);
+    font-weight: 700;
+    font-size: 1rem;
+    margin-bottom: 3px;
+  }
+  .study-link-sub {
+    display: block;
+    color: #b0bec5;
+    font-size: 0.88rem;
+  }
+  .shake { animation: shake 0.4s; }
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-10px); }
+    75% { transform: translateX(10px); }
+  }
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.15); }
+  }
+</style>
+</head>
+<body>
+
+<div class="container" id="app">
+  <!-- TELA INICIAL -->
+  <div id="start-screen">
+    <h1 id="game-title">FACTORIAL RUSH</h1>
+    <p class="subtitle" id="group-names">GRUPO 2 - Paiva, Dany e Mendes</p>
+    <p class="intro-desc">
+      Quebre as camadas de segurança resolvendo os desafios de Análise Combinatória antes que o tempo acabe!
+    </p>
+    <div class="start-actions">
+      <button class="btn-start" onclick="startGame()">▶ INICIAR INVASÃO</button>
+      <button class="btn-secondary" onclick="openFormulas()">📘 REVISAR FÓRMULAS</button>
+    </div>
+  </div>
+
+  <!-- TELA DE FÓRMULAS -->
+  <div id="formulas-screen" class="hidden">
+    <h1>MAPA DE FÓRMULAS</h1>
+    <p class="subtitle">Consulte as regras antes de iniciar a invasão</p>
+    <div class="formulas-grid">
+      <div class="formula-card">
+        <h3>PFC (Princípio Fundamental da Contagem)</h3>
+        <code class="formula-expr">Total = e1 × e2 × ... × ek</code>
+        <p>Multiplica-se o número de opções de cada etapa independente quando as escolhas acontecem em sequência.</p>
+      </div>
+      <div class="formula-card">
+        <h3>Permutação Simples</h3>
+        <code class="formula-expr">Pn = n!</code>
+        <p>Usa todos os n elementos distintos em ordem; a ordem em que aparecem altera a sequência.</p>
+      </div>
+      <div class="formula-card">
+        <h3>Permutação com Repetição</h3>
+        <code class="formula-expr">P(n; a, b, ...) = n! / (a! · b! · ...)</code>
+        <p>Ordena n elementos com repetições, dividindo pelo fatorial de cada quantidade repetida.</p>
+      </div>
+      <div class="formula-card">
+        <h3>Arranjo Simples</h3>
+        <code class="formula-expr">A(n, p) = n! / (n - p)!</code>
+        <p>Escolhe p de n elementos distintos quando a ordem ou o cargo/posição importa.</p>
+      </div>
+      <div class="formula-card">
+        <h3>Combinação Simples</h3>
+        <code class="formula-expr">C(n, p) = n! / [p! · (n - p)!]</code>
+        <p>Seleciona grupos de p entre n elementos distintos quando a ordem não muda o conjunto.</p>
+      </div>
+      <div class="formula-card">
+        <h3>Dica de Ouro (Bloquinho / Ordem)</h3>
+        <code class="formula-expr">Ordem importa? → A / P | Grupo? → C</code>
+        <p>Se elementos precisam ficar juntos ("bloquinho"), trate o bloco como 1 unidade e multiplique pela ordem interna dele.</p>
+      </div>
+    </div>
+    <div class="start-actions">
+      <button class="btn-start" onclick="startGame()">▶ COMEÇAR JOGO AGORA</button>
+      <button class="btn-secondary" onclick="backToStart()">⬅ VOLTAR AO INÍCIO</button>
+    </div>
+  </div>
+
+  <!-- TELA DO JOGO -->
+  <div id="quiz-screen" class="hidden">
+    <div class="hud">
+      <div>Camada <span id="q-number">1</span>/<span id="q-total">12</span></div>
+      <div>Pontos: <span id="score">0</span> <span id="combo" class="combo-badge hidden">COMBO 2x!</span></div>
+      <div class="timer" id="timer">⏱ 60s</div>
+    </div>
+    <div class="question-box" id="question-text"></div>
+    <div class="options-grid" id="options-container"></div>
+    <div id="feedback-area" class="feedback-box hidden">
+      <div class="feedback-title" id="feedback-status"></div>
+      <div id="feedback-explanation"></div>
+      <button class="btn-next" onclick="nextQuestion()">Próxima Camada ➔</button>
+      <div style="clear:both;"></div>
+    </div>
+  </div>
+
+  <!-- TELA FINAL -->
+  <div id="end-screen" class="hidden" style="text-align:center;">
+    <div id="final-heading" class="gradient-title"></div>
+    <p class="subtitle" id="final-group"></p>
+    <div style="font-size:4rem; font-weight:bold; color:var(--neon-green); margin:20px 0;" id="final-score"></div>
+    <p id="final-message" style="font-size:1.5rem; margin-bottom:20px;"></p>
+
+    <div class="study-section">
+      <p class="study-fixed-msg">
+        📌 Materiais de estudo: esses foram alguns dos sites e vídeos que usamos para estudar Análise Combinatória — clique nos links abaixo para abrir e continuar revisando.
+      </p>
+      <div class="study-grid">
+        <div class="study-box">
+          <div class="study-heading">🌐 Sites de Estudo</div>
+          <a class="study-link" href="https://pt.khanacademy.org/math/statistics-probability/counting-permutations-and-combinations" target="_blank" rel="noopener noreferrer">
+            <span class="study-link-title">Khan Academy — Contagem, Permutações e Combinações ↗</span>
+            <span class="study-link-sub">Prática guiada de princípio da contagem, permutações e combinações.</span>
+          </a>
+          <a class="study-link" href="https://exercicios.brasilescola.uol.com.br/exercicios-matematica/exercicios-sobre-arranjo-ou-combinacao.htm" target="_blank" rel="noopener noreferrer">
+            <span class="study-link-title">Brasil Escola — Exercícios de Arranjo ou Combinação ↗</span>
+            <span class="study-link-sub">Questões comentadas para treinar quando a ordem importa ou não.</span>
+          </a>
+          <a class="study-link" href="https://brasilescola.uol.com.br/matematica/arranjo-simples.htm" target="_blank" rel="noopener noreferrer">
+            <span class="study-link-title">Brasil Escola — Resumo de Arranjo Simples ↗</span>
+            <span class="study-link-sub">Explicação direta sobre diferença entre arranjo, permutação e combinação.</span>
+          </a>
+        </div>
+        <div class="study-box">
+          <div class="study-heading yt">▶ Vídeos no YouTube</div>
+          <a class="study-link yt-link" href="https://www.youtube.com/watch?v=imVRJaTp4lg" target="_blank" rel="noopener noreferrer">
+            <span class="study-link-title">Prof. Ferretto — Permutação | Análise Combinatória ↗</span>
+            <span class="study-link-sub">Videoaula sobre permutação simples e com repetição.</span>
+          </a>
+          <a class="study-link yt-link" href="https://www.youtube.com/watch?v=qsZQg6-UMSk" target="_blank" rel="noopener noreferrer">
+            <span class="study-link-title">Prof. Ferretto — Permutations & Combinatorics ↗</span>
+            <span class="study-link-sub">Revisão em vídeo de conceitos e aplicações de contagem.</span>
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <button class="btn-start" onclick="location.reload()">↻ JOGAR NOVAMENTE</button>
+  </div>
+</div>
+
+<script>
+// =========================================================================
+// 1. PERSONALIZE O NOME DO JOGO E DO GRUPO AQUI:
+// =========================================================================
+const NOME_DO_JOGO = "FACTORIAL RUSH";
+const NOMES_DO_GRUPO = "GRUPO 2 - Paiva, Dany e Mendes";
+
+// =========================================================================
+// 2. COLOQUE SUAS PERGUNTAS AQUI (Mantenha a estrutura exata!):
+// A primeira alternativa em "opcoes" NÃO precisa ser a certa, basta indicar
+// qual é a certa exatamente igual em "correta". O jogo embaralha sozinho!
+// =========================================================================
+
+const perguntas = [
+  {
+    pergunta: "1. (PFC) Para ir à aula no 2º ano, um estudante pode escolher entre 4 camisetas, 3 opções entre calça e short, e 2 pares de tênis. De quantas maneiras diferentes é possível montar um uniforme completo?",
+    opcoes: ["9", "24", "12", "18"],
+    correta: "24",
+    resolucao: "Multiplique as opções de cada etapa (camiseta × calça/short × tênis) e registre o cálculo aqui."
+  },
+  {
+    pergunta: "2. (PFC) O armário da sala usa um código de 3 caracteres: 2 letras (escolhidas entre 5 letras disponíveis, podendo repetir) seguidas de 1 algarismo (de 0 a 9). Quantos códigos diferentes podem ser formados?",
+    opcoes: ["150", "250", "50", "100"],
+    correta: "250",
+    resolucao: "Aplique a regra do 'E' para cada posição do código e anote o passo a passo."
+  },
+  {
+    pergunta: "3. (Permutação simples) De quantas maneiras diferentes é possível organizar 5 livros distintos lado a lado na estante do quarto?",
+    opcoes: ["25", "60", "20","120"],
+    correta: "120",
+    resolucao: "Use todos os 5 livros em ordem linear (5!) e escreva o resultado aqui."
+  },
+  {
+    pergunta: "4. (Permutação simples) Na aula de apresentação de seminário, 6 alunos vão formar uma única fila para falar em sequência. De quantos modos diferentes essa fila pode ser organizada?",
+    opcoes: ["720", "36", "120", "360"],
+    correta: "720",
+    resolucao: "Calcule 6! e registre os fatores da multiplicação."
+  },
+  {
+    pergunta: "5. (Permutação com repetição) Quantos anagramas diferentes podem ser formados com as letras da palavra PARADA?",
+    opcoes: ["720", "240", "60", "120"],
+    correta: "120",
+    resolucao: "Conte o total de letras e divida pelo fatorial das letras repetidas antes de multiplicar."
+  },
+  {
+    pergunta: "6. (Permutação com repetição) Uma caixa tem 6 fichas enfileiradas: 3 fichas vermelhas idênticas, 2 fichas azuis idênticas e 1 ficha verde. De quantas maneiras distintas essas fichas podem ficar em sequência?",
+    opcoes: ["720", "60", "120", "30"],
+    correta: "60",
+    resolucao: "Aplique a permutação com repetição para os grupos de cores iguais e simplifique."
+  },
+  {
+    pergunta: "7. (Arranjo) Na quadra da escola, 8 alunos disputam uma corrida e serão premiados apenas o 1º, o 2º e o 3º lugar. De quantas formas diferentes esse pódio pode ser definido?",
+    opcoes: ["56", "512", "24", "336"],
+    correta: "336",
+    resolucao: "A ordem importa (1º, 2º e 3º são cargos/posições diferentes); calcule A(8, 3)."
+  },
+  {
+    pergunta: "8. (Arranjo) Usando os algarismos {1, 2, 3, 4, 5, 6}, quantas senhas de 3 dígitos distintos podem ser formadas?",
+    opcoes: ["20", "216", "120","18"],
+    correta: "120",
+    resolucao: "Escolha 3 dos 6 algarismos sem repetir e considerando a ordem; registre a conta."
+  },
+  {
+    pergunta: "9. (Combinação) Entre 9 estudantes da turma, deseja-se escolher uma dupla de representantes (sem diferença de função entre eles). Quantas duplas diferentes podem ser formadas?",
+    opcoes: ["36", "72", "18", "81"],
+    correta: "36",
+    resolucao: "A ordem não altera a dupla; calcule C(9, 2) simplificando antes de multiplicar."
+  },
+  {
+    pergunta: "10. (Combinação) Um grupo de 10 alunos quer montar uma comissão de 4 integrantes para organizar um evento escolar em Osvaldo Cruz. Quantas comissões diferentes é possível formar?",
+    opcoes: ["5040", "210", "40", "840"],
+    correta: "210",
+    resolucao: "Como é um grupo sem cargos distintos, use combinação C(10, 4) e mostre a simplificação."
+  },
+  {
+    pergunta: "11. (Arranjo) Na formatura da turma em Osvaldo Cruz, 7 alunos se candidataram para ocupar os cargos distintos de orador, paraninfo da turma e mestre de cerimônia (cada aluno ocupa no máximo um cargo). De quantas maneiras diferentes esses 3 cargos podem ser preenchidos?",
+    opcoes: ["35", "343", "210", "42"],
+    correta: "210",
+    resolucao: "Verifique se a ordem/cargo importa e calcule o número de escolhas sem repetição."
+  },
+  {
+    pergunta: "12. (Combinação) Para montar um kit de estudos para a revisão de Matemática, há 8 questões de revisão disponíveis e você precisa selecionar 3 delas para formar um bloco de estudo. De quantas formas diferentes esse bloco de 3 questões pode ser escolhido?",
+    opcoes: ["336", "24", "56", "72"],
+    correta: "56",
+    resolucao: "Verifique se a ordem das questões muda o bloco escolhido e aplique a divisão pela ordem interna."
+  }
+];
+
+// =========================================================================
+// MOTOR DO JOGO E SINTETIZADOR DE SOM OFFLINE (NÃO PRECISA MEXER ABAIXO)
+// =========================================================================
+document.title = NOME_DO_JOGO;
+document.getElementById('game-title').innerText = NOME_DO_JOGO;
+document.getElementById('group-names').innerText = NOMES_DO_GRUPO;
+document.getElementById('final-group').innerText = NOMES_DO_GRUPO;
+document.getElementById('q-total').innerText = perguntas.length;
+
+let currentIdx = 0;
+let score = 0;
+let combo = 0;
+let timeLeft = 60;
+let timerInterval;
+let answered = false;
+
+const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+function playTone(freq, type, duration) {
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.type = type;
+  osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+  gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+  gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + duration);
+  osc.connect(gain);
+  gain.connect(audioCtx.destination);
+  osc.start();
+  osc.stop(audioCtx.currentTime + duration);
+}
+
+function playSuccess() {
+  playTone(523.25, 'sine', 0.15);
+  setTimeout(() => playTone(659.25, 'sine', 0.15), 100);
+  setTimeout(() => playTone(783.99, 'sine', 0.3), 200);
+}
+
+function playError() {
+  playTone(180, 'sawtooth', 0.3);
+  setTimeout(() => playTone(130, 'sawtooth', 0.4), 150);
+}
+
+function shuffle(array) {
+  return array.slice().sort(() => Math.random() - 0.5);
+}
+
+function openFormulas() {
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+  document.getElementById('start-screen').classList.add('hidden');
+  document.getElementById('quiz-screen').classList.add('hidden');
+  document.getElementById('formulas-screen').classList.remove('hidden');
+}
+
+function backToStart() {
+  document.getElementById('formulas-screen').classList.add('hidden');
+  document.getElementById('quiz-screen').classList.add('hidden');
+  document.getElementById('start-screen').classList.remove('hidden');
+}
+
+function startGame() {
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+  currentIdx = 0;
+  score = 0;
+  combo = 0;
+  document.getElementById('score').innerText = score;
+  updateCombo();
+  document.getElementById('start-screen').classList.add('hidden');
+  document.getElementById('formulas-screen').classList.add('hidden');
+  document.getElementById('quiz-screen').classList.remove('hidden');
+  loadQuestion();
+}
+
+function loadQuestion() {
+  answered = false;
+  timeLeft = 60;
+  const q = perguntas[currentIdx];
+  document.getElementById('q-number').innerText = currentIdx + 1;
+  document.getElementById('question-text').innerText = q.pergunta;
+  document.getElementById('feedback-area').classList.add('hidden');
+  
+  const timerEl = document.getElementById('timer');
+  timerEl.innerText = `⏱ ${timeLeft}s`;
+  timerEl.classList.remove('danger');
+
+  const container = document.getElementById('options-container');
+  container.innerHTML = '';
+  
+  const embaralhadas = shuffle(q.opcoes);
+  embaralhadas.forEach(opt => {
+    const btn = document.createElement('button');
+    btn.className = 'option-btn';
+    btn.innerText = opt;
+    btn.onclick = () => checkAnswer(btn, opt);
+    container.appendChild(btn);
+  });
+
+  clearInterval(timerInterval);
+  timerInterval = setInterval(() => {
+    timeLeft--;
+    timerEl.innerText = `⏱ ${timeLeft}s`;
+    if (timeLeft <= 10) timerEl.classList.add('danger');
+    if (timeLeft <= 0) {
+      clearInterval(timerInterval);
+      timeOut();
+    }
+  }, 1000);
+}
+
+function timeOut() {
+  if (answered) return;
+  answered = true;
+  combo = 0;
+  updateCombo();
+  playError();
+  document.getElementById('app').classList.add('shake');
+  setTimeout(() => document.getElementById('app').classList.remove('shake'), 400);
+  
+  const q = perguntas[currentIdx];
+  document.querySelectorAll('.option-btn').forEach(b => {
+    b.disabled = true;
+    if (b.innerText === q.correta) b.classList.add('correct');
+  });
+
+  showFeedback(false, "⏰ TEMPO ESGOTADO! A segurança bloqueou essa camada.");
+}
+
+function checkAnswer(btn, selected) {
+  if (answered) return;
+  answered = true;
+  clearInterval(timerInterval);
+  
+  const q = perguntas[currentIdx];
+  const isCorrect = selected === q.correta;
+
+  document.querySelectorAll('.option-btn').forEach(b => {
+    b.disabled = true;
+    if (b.innerText === q.correta) b.classList.add('correct');
+  });
+
+  if (isCorrect) {
+    combo++;
+    const bonus = combo >= 2 ? 150 : 100;
+    score += bonus;
+    document.getElementById('score').innerText = score;
+    playSuccess();
+    showFeedback(true, `✅ ACESSO LIBERADO! (+${bonus} pts)`);
+  } else {
+    btn.classList.add('wrong');
+    combo = 0;
+    playError();
+    document.getElementById('app').classList.add('shake');
+    setTimeout(() => document.getElementById('app').classList.remove('shake'), 400);
+    showFeedback(false, "❌ FALHA NA INVASÃO! Você caiu em uma armadilha.");
+  }
+  updateCombo();
+}
+
+function updateCombo() {
+  const badge = document.getElementById('combo');
+  if (combo >= 2) {
+    badge.innerText = `🔥 COMBO ${combo}x!`;
+    badge.classList.remove('hidden');
+  } else {
+    badge.classList.add('hidden');
+  }
+}
+
+function showFeedback(isCorrect, title) {
+  const area = document.getElementById('feedback-area');
+  const status = document.getElementById('feedback-status');
+  status.innerText = title;
+  status.style.color = isCorrect ? 'var(--neon-green)' : 'var(--neon-pink)';
+  document.getElementById('feedback-explanation').innerText = perguntas[currentIdx].resolucao;
+  area.classList.remove('hidden');
+}
+
+function nextQuestion() {
+  currentIdx++;
+  if (currentIdx < perguntas.length) {
+    loadQuestion();
+  } else {
+    endGame();
+  }
+}
+
+function endGame() {
+  document.getElementById('quiz-screen').classList.add('hidden');
+  document.getElementById('end-screen').classList.remove('hidden');
+  document.getElementById('final-score').innerText = `${score} PTS`;
+
+  let title = "";
+  let msg = "";
+
+  if (score >= 1200) {
+    title = "🏆 LENDÁRIO!";
+    msg = "🔓 Vocês hackearam o sistema inteiro da Análise Combinatória!";
+  } else if (score >= 1000) {
+    title = "🌟 EXCELENTE!";
+    msg = "🛡️ Quase todas as camadas foram superadas com firmeza.";
+  } else if (score >= 800) {
+    title = "🔥 MUITO BOM!";
+    msg = "🎯 Boa parte do desafio foi resolvida com consistência.";
+  } else if (score >= 600) {
+    title = "⚡ MANDARAM BEM!";
+    msg = "📈 Vocês avançaram bem e já pegaram a base das regras.";
+  } else if (score >= 400) {
+    title = "🌱 NO CAMINHO!";
+    msg = "🧩 Já houve acertos importantes, mas ainda vale revisar as contas com calma.";
+  } else if (score >= 200) {
+    title = "🧭 PRIMEIROS PASSOS!";
+    msg = "🎲 Deu para iniciar o ritmo, mas ainda precisa de bastante prática para ganhar segurança.";
+  } else {
+    title = "⚠️ QUASE LÁ!";
+    msg = "📉 O desempenho ficou bem abaixo do ideal. É bom estudar bem mais e revisar as resoluções acima para não cair nas pegadinhas na prova.";
+  }
+
+  const endTitleEl = document.getElementById('final-heading');
+  endTitleEl.innerText = title;
+  endTitleEl.className = 'gradient-title';
+  document.getElementById('final-message').innerText = msg;
+}
+</script>
+</body>
+</html>
